@@ -78,7 +78,7 @@ internal enum class AppFetchResponseStatus(val value: UByte) {
     /**
      * Sent when there is generic data sending error (such as failure to read the local pbw file)
      */
-    NO_DATA(0x01u),
+    NO_DATA(0x04u),
 }
 
 
