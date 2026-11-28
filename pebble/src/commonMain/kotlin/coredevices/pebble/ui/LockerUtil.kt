@@ -595,13 +595,13 @@ fun StoreApplication.asCommonApp(
         logger.w { "StoreApplication.asCommonApp() missing latestRelease" }
         return null
     }
-    val proPlatform = if (watchType == WatchType.X4_PRO || watchType.profile != null) {
+    val profilePlatform = if (watchType.profile != null) {
         val platforms = hardwarePlatforms.orEmpty()
         val variant = watchType.getBestVariant(platforms.map { it.name })
         platforms.firstOrNull { it.name == variant?.codename }
     } else null
-    val platformScreenshot = proPlatform?.images?.get("screenshot")?.takeIf { it.isNotEmpty() }
-    val screenshots = if (platformScreenshot != null && proPlatform?.name != screenshotHardware) {
+    val platformScreenshot = profilePlatform?.images?.get("screenshot")?.takeIf { it.isNotEmpty() }
+    val screenshots = if (platformScreenshot != null && profilePlatform?.name != screenshotHardware) {
         listOf(platformScreenshot)
     } else {
         screenshotImages.mapNotNull { it.values.firstOrNull() }
@@ -627,7 +627,7 @@ fun StoreApplication.asCommonApp(
         type = appType,
         category = category,
         version = latestRelease.version,
-        listImageUrl = proPlatform?.images?.get("list")?.takeIf { it.isNotEmpty() } ?: listImage.values.firstOrNull(),
+        listImageUrl = profilePlatform?.images?.get("list")?.takeIf { it.isNotEmpty() } ?: listImage.values.firstOrNull(),
         listImageTintable = iconTintable,
         screenshotImageUrl = platformScreenshot ?: screenshots.firstOrNull(),
         isCompatible = appType == AppType.Plugin || compatibility.isCompatible(watchType, platform, hardwarePlatforms.orEmpty().map { it.name }),
@@ -1172,8 +1172,10 @@ fun LockerEntryCompatibility.isCompatible(
         if (diorite.supported) add(WatchType.DIORITE)
         if (emery.supported) add(WatchType.EMERY)
         if (flint?.supported == true) add(WatchType.FLINT)
-        addAll(binaryPlatforms.mapNotNull { WatchType.fromCodename(it) }.filter { it.profile != null })
-        if (xteinkx4pro?.supported ?: (WatchType.X4_PRO.codename in binaryPlatforms)) add(WatchType.X4_PRO)
+        addAll(binaryPlatforms.mapNotNull(WatchType::fromCodename).filter {
+            it.profile != null && findPlatform(it)?.supported != false
+        })
+        if (xteinkx4pro?.supported == true) add(WatchType.X4_PRO)
         if (gabbro?.supported == true) add(WatchType.GABBRO)
     }
     return watchType.getCompatibleAppVariants().intersect(appVariants).isNotEmpty()

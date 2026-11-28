@@ -10,7 +10,7 @@ import kotlinx.serialization.encoding.Encoder
 
 @Serializable(with = WatchTypeSerializer::class)
 public data class WatchType internal constructor(public val codename: String) {
-    public val profile: DeviceProfile? get() = DeviceProfiles.current.firstOrNull { it.nativePlatform == codename }
+    public val profile: DeviceProfile? get() = DeviceProfiles.find(codename)
     public val name: String get() = if (this == X4_PRO) "X4_PRO" else codename.uppercase()
     override fun toString(): String = name
 
@@ -26,7 +26,6 @@ public data class WatchType internal constructor(public val codename: String) {
                 DIORITE,
                 APLITE
             )
-            X4_PRO -> listOf(X4_PRO, FLINT, DIORITE, APLITE)
             FLINT -> listOf(FLINT, DIORITE, APLITE)
             GABBRO -> listOf(GABBRO, CHALK)
             else -> listOf(this) + profile?.compatiblePlatforms.orEmpty().mapNotNull { fromCodename(it) }

@@ -84,7 +84,6 @@ public fun WatchColor.supportsHrm(): Boolean = when (this) {
 public fun WatchColor?.modelDescription(hardware: WatchHardwarePlatform?): String? =
     when {
         hardware?.watchType?.profile != null -> hardware.watchType.profile?.displayName
-        hardware == WatchHardwarePlatform.XTEINK_X4_PRO -> "Xteink X4 Pro"
         this == null || this == WatchColor.Unknown -> null
         else -> uiDescription
     }

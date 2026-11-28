@@ -1100,13 +1100,15 @@ fun StoreApplication.toLockerEntry(sourceUrl: String, timelineToken: String?): L
                 val fallbackFlagsFinal = fallbackFlags or (0x6 shl 6)
                 app.asLockerEntryPlatform("flint", fallbackFlagsFinal)?.let { add(it) }
             }
-            val native = WatchType.X4_PRO.codename
-            if (app.compatibility.xteinkx4pro?.supported ?: app.hardwarePlatforms.orEmpty().any { it.name == native }) {
-                // The native SDK encodes a named extension platform with PROCESS_INFO_PLATFORM_OTHER.
-                app.asLockerEntryPlatform(native, fallbackFlags or (0xf shl 6))?.let { add(it) }
+            val namedPlatforms = app.hardwarePlatforms.orEmpty().map { it.name }.toMutableSet()
+            app.compatibility.xteinkx4pro?.let {
+                // Older catalog responses list the X4 Pro in a dedicated compatibility field.
+                val x4Pro = WatchType.X4_PRO.codename
+                if (it.supported) namedPlatforms.add(x4Pro) else namedPlatforms.remove(x4Pro)
             }
-            app.hardwarePlatforms.orEmpty().filter { WatchType.fromCodename(it.name)?.profile != null }.forEach {
-                app.asLockerEntryPlatform(it.name, fallbackFlags or (0xf shl 6))?.let { platform -> add(platform) }
+            namedPlatforms.filter { WatchType.fromCodename(it)?.profile != null }.forEach { name ->
+                // Native extension platforms use PROCESS_INFO_PLATFORM_OTHER.
+                app.asLockerEntryPlatform(name, fallbackFlags or (0xf shl 6))?.let { add(it) }
             }
             app.compatibility.gabbro.takeIf { it?.supported ?: false }?.let {
                 val fallbackFlagsFinal = fallbackFlags or (0x6 shl 7)

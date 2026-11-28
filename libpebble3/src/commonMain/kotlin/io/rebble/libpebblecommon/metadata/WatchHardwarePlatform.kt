@@ -88,8 +88,7 @@ public data class WatchHardwarePlatform internal constructor(
 
         internal fun fromBoardMarker(number: UByte, marker: String): WatchHardwarePlatform? =
             entries.firstOrNull {
-                it.protocolNumber == number && it.revision == marker &&
-                    (it == XTEINK_X4_PRO || it.watchType.profile != null)
+                it.protocolNumber == number && it.revision == marker && it.watchType.profile != null
             }
 
         internal fun fromHWRevision(revision: String?): WatchHardwarePlatform {

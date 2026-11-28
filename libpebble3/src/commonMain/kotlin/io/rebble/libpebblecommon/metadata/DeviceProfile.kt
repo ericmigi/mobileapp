@@ -56,6 +56,20 @@ public data class DeviceProfile(
 }
 
 internal object DeviceProfiles {
+    private val x4Pro = DeviceProfile(
+        schemaVersion = 1,
+        displayName = "Xteink X4 Pro",
+        board = "x4pro",
+        protocolNumber = 15,
+        nativePlatform = "xteinkx4pro",
+        compatiblePlatforms = listOf("flint", "diorite", "aplite"),
+        storePlatform = "flint",
+    )
+
+    fun find(nativePlatform: String): DeviceProfile? =
+        x4Pro.takeIf { it.nativePlatform == nativePlatform }
+            ?: current.firstOrNull { it.nativePlatform == nativePlatform }
+
     private val profiles = MutableStateFlow(emptyList<DeviceProfile>())
     val current: List<DeviceProfile> get() = profiles.value
     fun load(values: List<DeviceProfile>) { profiles.value = values.toList() }
