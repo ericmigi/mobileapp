@@ -6,6 +6,51 @@ This app supports ALL Pebble watches, and Pebble Index 01 rings.
 
 **Note: this is a public copy of our internal repo, where we do active development; it is synced regularly, but this process is manual so it may lag behind.
 
+## E-ink devices
+
+This branch of the Pebble mobile app supports third-party PebbleOS devices over
+Bluetooth LE. Install a build from this branch to use the profile importer.
+
+### Import a device profile
+
+1. Save the device's `.json` profile to Files or Downloads on your phone. For
+   the LilyGO T-Deck Pro, download
+   [mobile-profile.json](https://raw.githubusercontent.com/ericmigi/PebbleOS/codex/eink-devices/extras/t-deck-pro/mobile-profile.json).
+2. In the Pebble app, open **Devices** and tap **Import profile** in the top
+   bar. Choose the JSON file. The app confirms the import with the device name
+   and keeps the profile on that phone.
+3. In **Devices**, choose **Add Watch** and pair the device running PebbleOS.
+   To install an app or watchface, open a compatible `.pbw` on the phone or send
+   it through Developer Connection. The T-Deck Pro profile selects the
+   `tdeckpro` variant. The Xteink X4 Pro uses its built-in profile.
+
+If the device does not appear, confirm Bluetooth is on and check that the
+profile's board marker and protocol number match the firmware. If the app
+rejects a PBW as incompatible, check that the bundle includes the board's native
+target or a compatible variant declared by the profile.
+
+### Define a profile for another device
+
+Start from the T-Deck Pro JSON and set these fields to match the firmware and
+SDK:
+
+| Field | Meaning |
+| --- | --- |
+| `schemaVersion` | Set to `1`. |
+| `displayName` | Device name shown in the companion app. |
+| `board` | Firmware board marker used in BLE discovery and version data. Use up to eight lowercase letters, digits or underscores, starting with a letter or digit. |
+| `protocolNumber` | Hardware protocol number in the firmware, from 1 to 255. Discovery matches this number together with the board marker. |
+| `nativePlatform` | SDK target and PBW variant directory. Use up to 32 lowercase letters, digits or underscores, starting with a letter. |
+| `compatiblePlatforms` | Optional ordered list of stock Pebble targets whose apps the firmware can run. The app tries the native variant first. |
+| `storePlatform` | Optional App Store target for catalog requests. When set, it must appear in `compatiblePlatforms`. |
+
+Use a board marker and native platform unique to the device. Re-importing a
+profile with the same board marker, protocol number and native platform
+updates its settings. Share the JSON alongside the firmware so others can
+import it without rebuilding the companion app.
+
+[PebbleOS e-ink device guides](https://github.com/ericmigi/PebbleOS/tree/codex/eink-devices#e-ink-devices)
+
 # Architecture
 
 **New to Pebble?** A Pebble watch runs its own firmware and its own apps/watchfaces, but has no internet connection of its own. This app is the watch's companion and gateway to the world: it holds a persistent Bluetooth connection (BLE, or Bluetooth Classic on older watches) to relay notifications, sync data (time, weather, calendar, contacts, health), install watchapps, and proxy network requests on the watch's behalf. Much of the app's job is to be a reliable background service that stays connected and answers the watch quickly.
