@@ -6,7 +6,7 @@ This app supports ALL Pebble watches, and Pebble Index 01 rings.
 
 **Note: this is a public copy of our internal repo, where we do active development; it is synced regularly, but this process is manual so it may lag behind.
 
-[E-ink devices setup and JSON profile guide](https://github.com/ericmigi/PebbleOS/blob/codex/eink-devices/extras/eink-devices/README.md#pebble-mobileapp-and-json-device-profiles)
+[E-ink devices setup and JSON profile guide](https://github.com/ericmigi/PebbleOS/blob/eink-devices/extras/eink-devices/README.md#pebble-mobileapp-and-json-device-profiles)
 
 # Architecture
 
